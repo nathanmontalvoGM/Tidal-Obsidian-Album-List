@@ -1,5 +1,5 @@
 ---
-title: ""In case I make it,""
+title: "\"In case I make it,\""
 artist: "Will Wood"
 year: 2023
 tidal_id: 373476701

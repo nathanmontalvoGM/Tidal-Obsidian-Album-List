@@ -15,7 +15,24 @@ const TOOLS = [
     { gif: "recent.gif",   name: "Recently Added",  action: () => openRecentlyAdded() },
     { gif: "search.gif",   name: "Search Albums",   action: () => openSearch() },
     { gif: "untagged.gif", name: "Untagged Albums", action: () => openUntagged() },
+    // No gif: the card shows the cover of the next album coming out (or upcoming.gif if you add one and nothing is due)
+    { gif: "upcoming.gif", name: "Upcoming", media: () => nextUpcoming()?.cover, sub: () => upcomingSub(),
+      action: () => openNote("00 Dashboard/Upcoming") },
 ];
+
+// ── Upcoming releases (00 Dashboard/Upcoming, managed by _scripts/upcoming.js) ──
+const pad2 = n => String(n).padStart(2, "0");
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const isoOf = v => !v ? "" : v.toISODate ? v.toISODate() : ((/^\d{4}-\d{2}-\d{2}/.exec(String(v)) || [""])[0]);
+const upcomingList = () => dv.pages('"00 Dashboard/Upcoming"').where(p => p.upcoming).array()
+    .map(p => ({ artist: String(p.artist || ""), title: String(p.title || p.file.name), date: isoOf(p.release_date), cover: p.cover_url ? String(p.cover_url) : "" }));
+const nextUpcoming = () => upcomingList().filter(u => u.date && u.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date))[0];
+function upcomingSub() {
+    const n = nextUpcoming();
+    if (!n) return "Nothing scheduled";
+    if (n.date === todayISO()) return "Out today!";
+    return "Next: " + new Date(n.date + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
 
 // ── Album data ────────────────────────────────────────────
 const albums = () => dv.pages().where(p => p.tidal_id).array();
@@ -418,6 +435,23 @@ function iconSrc(name) {
     return f ? app.vault.getResourcePath(f) : null;
 }
 
+// "Out today" banner
+const outToday = upcomingList().filter(u => u.date === todayISO());
+if (outToday.length) {
+    const banner = dv.container.createEl("div");
+    banner.style.cssText = "display:flex; align-items:center; gap:14px; padding:12px 14px; margin:6px 0 4px; border-radius:16px; background:linear-gradient(90deg, rgba(245,158,11,0.22), rgba(245,158,11,0.06)); border:1px solid rgba(245,158,11,0.5); cursor:pointer;";
+    banner.onclick = () => openNote("00 Dashboard/Upcoming");
+    const first = outToday[0];
+    if (first.cover) {
+        const img = banner.createEl("img", { attr: { src: first.cover } });
+        img.style.cssText = "width:56px; height:56px; border-radius:10px; object-fit:cover; flex-shrink:0; pointer-events:none;";
+        img.onerror = () => img.remove();
+    }
+    const txt = banner.createEl("div");
+    txt.createEl("div", { text: "OUT TODAY" }).style.cssText = "color:#f59e0b; font-size:11px; font-weight:800; letter-spacing:0.14em;";
+    txt.createEl("div", { text: outToday.map(u => `${u.artist} — ${u.title}`).join(" · ") }).style.cssText = "color:#fff; font-size:15px; font-weight:700; margin-top:3px;";
+}
+
 const hub = dv.container.createEl("div");
 hub.style.cssText = "display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; padding:10px 0;";
 for (const tool of TOOLS) {
@@ -428,9 +462,14 @@ for (const tool of TOOLS) {
     card.onclick = tool.action;
     const media = card.createEl("div");
     media.style.cssText = `width:100%; height:${MEDIA_HEIGHT}px; background:#111; overflow:hidden;`;
-    const src = iconSrc(tool.gif);
-    if (src) media.createEl("img", { attr: { src } }).style.cssText = `width:100%; height:100%; object-fit:${MEDIA_FIT}; display:block; pointer-events:none; user-select:none; -webkit-user-drag:none;`;
+    const src = (tool.media && tool.media()) || iconSrc(tool.gif);
+    if (src) {
+        const img = media.createEl("img", { attr: { src } });
+        img.style.cssText = `width:100%; height:100%; object-fit:${MEDIA_FIT}; display:block; pointer-events:none; user-select:none; -webkit-user-drag:none;`;
+        img.onerror = () => img.remove();
+    }
     const text = card.createEl("div");
     text.style.cssText = "padding:12px 14px 14px; text-align:center;";
     text.createEl("div", { text: tool.name }).style.cssText = "color:#fff; font-size:15px; font-weight:bold;";
+    if (tool.sub) text.createEl("div", { text: tool.sub() }).style.cssText = "color:#888; font-size:12px; margin-top:3px;";
 }

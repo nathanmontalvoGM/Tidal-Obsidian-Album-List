@@ -1,4 +1,5 @@
-# Runs the Tidal sync on GitHub's servers every morning, so new favorites show up without your PC.
+# Runs the Tidal sync on GitHub's servers every morning, so new favorites show up without your PC,
+# then sends release-day notifications for the Upcoming page (needs the NTFY_TOPIC secret; see _code/README.md).
 # Needs one repository secret: TIDAL_SESSION = the contents of tidal_session.json from your PC
 # (GitHub > Settings > Secrets and variables > Actions > New repository secret).
 # Run it by hand: GitHub > Actions > Tidal sync > Run workflow (tick "dry run" to only preview).
@@ -11,6 +12,10 @@ on:
     inputs:
       dry_run:
         description: "Dry run: show what would change, write nothing"
+        type: boolean
+        default: false
+      test_notification:
+        description: "Send a test notification to your phone (ntfy)"
         type: boolean
         default: false
 
@@ -47,8 +52,14 @@ jobs:
           fi
           python _code/sync_tidal.py ${{ inputs.dry_run && '--dry-run' || '' }}
 
+      - name: Release-day reminders
+        if: ${{ !cancelled() }}   # still remind you even if the Tidal login has expired
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python _code/upcoming.py ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.test_notification && '--test' || '' }}
+
       - name: Commit and push
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !cancelled() && !inputs.dry_run }}
         run: |
           git config user.name "Tidal sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

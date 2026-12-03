@@ -26,3 +26,13 @@ Tags: the Tidal sync only sets tags when it creates a new album note; it never c
 - **Run it now / preview:** GitHub → Actions → Tidal sync → Run workflow (tick "dry run" to only see what it would do).
 - **If a run fails with "Tidal login failed":** run `python _code/sync_tidal.py` once on your PC (it opens the Tidal login), then replace the `TIDAL_SESSION` secret with the new `tidal_session.json`. GitHub emails you when a run fails.
 - Don't also schedule the sync on your PC: two syncs that haven't seen each other's commits can both create the same new album note and conflict. Running it by hand on the PC now and then is fine; pull first.
+
+## Upcoming releases and release-day notifications
+
+The **Upcoming** page (`00 Dashboard/Upcoming`, also a card on Home) tracks albums that aren't out yet. Paste an Album of the Year link and it looks the album up on MusicBrainz for the artist, title, date and cover (AOTY blocks automated reading, so anything MusicBrainz doesn't have yet you type in). Each entry is a small note in `00 Dashboard/Upcoming/`.
+
+`upcoming.py` runs in the GitHub Action every morning, after the Tidal sync:
+- sends a phone notification through [ntfy](https://ntfy.sh) for each album out today (tap it to open the AOTY page)
+- deletes an entry once that album is in your library (favorite it on Tidal; the sync imports it)
+
+Setup (once): install the **ntfy** app on your phone, subscribe to your topic name, and add the same name as a repository secret called `NTFY_TOPIC`. Test it: Actions → Tidal sync → Run workflow → tick "Send a test notification". Anyone who knows the topic name can send to it or read it, so keep it long and random.
