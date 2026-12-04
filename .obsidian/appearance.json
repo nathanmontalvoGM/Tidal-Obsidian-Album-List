@@ -1,4 +1,5 @@
 {
   "cssTheme": "Royal Velvet",
-  "theme": "obsidian"
+  "theme": "obsidian",
+  "showRibbon": true
 }
