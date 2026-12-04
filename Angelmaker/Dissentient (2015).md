@@ -5,6 +5,7 @@ year: 2015
 tidal_id: 189295581
 cover: "[[_covers/Angelmaker - Dissentient.jpg]]"
 added: 2026-11-30
+removed_from_tidal: 2026-12-04
 tags:
   - BlackMetal
   - DeathMetal
