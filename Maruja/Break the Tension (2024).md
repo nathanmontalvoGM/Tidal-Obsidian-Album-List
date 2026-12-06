@@ -5,6 +5,7 @@ year: 2024
 tidal_id: 389317676
 cover: "[[_covers/Maruja - Break the Tension.jpg]]"
 added: 2026-12-05
+removed_from_tidal: 2026-12-06
 tags:
   - ArtPunk
   - JazzRock
