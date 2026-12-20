@@ -2,7 +2,7 @@
 title: "Towers of Gold"
 artist: "Sacred Outcry"
 year: 2023
-tidal_id: 539669065
+tidal_id: 586520071
 cover: "[[_covers/Sacred Outcry - Towers of Gold.jpg]]"
 added: 2025-11-05
 tags:
