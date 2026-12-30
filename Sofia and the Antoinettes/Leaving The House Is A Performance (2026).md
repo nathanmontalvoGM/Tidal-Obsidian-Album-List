@@ -5,6 +5,7 @@ year: 2026
 tidal_id: 516447669
 cover: "[[_covers/Sofia and the Antoinettes - Leaving The House Is A Performance.jpg]]"
 added: 2026-12-19
+removed_from_tidal: 2026-12-30
 tags: []
 rating:
 ---
